@@ -7,108 +7,156 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #0a0a0c;
-    --card: #141418;
-    --border: #26262e;
-    --text: #f2f2f5;
-    --muted: #8a8a96;
+    --bg: #07070a;
+    --card: #121218;
+    --border: #24242e;
+    --text: #f3f3f7;
+    --muted: #8b8b99;
     --accent: #25D366;
+    --accent-glow: rgba(37,211,102,0.35);
     --blue: #4a9eff;
   }
   html, body { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     background:
-      radial-gradient(1200px 600px at 50% -10%, rgba(37,211,102,0.10), transparent 60%),
-      radial-gradient(800px 400px at 100% 100%, rgba(74,158,255,0.06), transparent 60%),
+      radial-gradient(900px 500px at 50% -15%, rgba(37,211,102,0.14), transparent 65%),
+      radial-gradient(700px 400px at 110% 110%, rgba(74,158,255,0.10), transparent 60%),
+      radial-gradient(600px 300px at -10% 90%, rgba(180,80,255,0.08), transparent 60%),
       var(--bg);
     color: var(--text);
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 20px;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  .wrap { width: 100%; max-width: 440px; }
+  .wrap { width: 100%; max-width: 430px; position: relative; }
 
   .brand {
     display: flex; align-items: center; gap: 10px;
-    margin-bottom: 18px; justify-content: center;
+    margin-bottom: 16px; justify-content: center;
   }
   .brand-dot {
-    width: 10px; height: 10px; border-radius: 50%;
+    width: 9px; height: 9px; border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-    animation: pulse 2s infinite;
+    box-shadow: 0 0 14px var(--accent);
+    animation: pulse 2.2s ease-in-out infinite;
   }
   @keyframes pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.85); }
+    50% { opacity: 0.45; transform: scale(0.8); }
   }
-  .brand-name { font-size: 14px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .brand-name { font-size: 13px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
 
   .card {
-    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--card);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0)) , var(--card);
     border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 32px 28px 28px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+    border-radius: 26px;
+    padding: 34px 26px 26px;
+    box-shadow:
+      0 24px 70px rgba(0,0,0,0.6),
+      0 0 0 1px rgba(255,255,255,0.02) inset,
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
   }
-  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 8px; line-height: 1.15; }
-  h1 span { color: var(--accent); }
-  .sub { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 26px; }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: -1px; left: 15%; right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(37,211,102,0.6), transparent);
+  }
+  h1 {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    margin-bottom: 10px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  h1 span {
+    background: linear-gradient(180deg, #4ff08e, #25D366);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    text-align: center;
+  }
 
   .field { margin-top: 16px; }
   .field:first-of-type { margin-top: 0; }
   label {
-    display: block; font-size: 12.5px; font-weight: 600;
-    color: var(--muted); margin-bottom: 7px; letter-spacing: 0.3px;
+    display: block; font-size: 12.5px; font-weight: 700;
+    color: var(--muted); margin-bottom: 8px; letter-spacing: 0.4px;
   }
   input {
     width: 100%; padding: 15px 16px;
-    background: #0a0a0c; border: 1px solid #2a2a33;
+    background: #08080b;
+    border: 1px solid #26262f;
     border-radius: 14px; color: var(--text);
     font-size: 16px; outline: none;
     transition: border-color .18s, box-shadow .18s, background .18s;
     font-family: inherit;
   }
-  input:hover { border-color: #34343f; }
+  input:hover { border-color: #353542; }
   input:focus {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(74,158,255,0.15);
-    background: #0d0d11;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37,211,102,0.14);
+    background: #0a0a0e;
   }
-  input::placeholder { color: #4a4a56; }
+  input::placeholder { color: #454552; }
 
-  .row { display: flex; gap: 12px; }
+  .row { display: flex; gap: 10px; }
   .row .field { flex: 1; }
 
   button {
     width: 100%; margin-top: 26px; padding: 17px;
-    background: linear-gradient(180deg, #2ee07a, var(--accent));
-    border: none; border-radius: 14px;
+    background: linear-gradient(180deg, #35e882, var(--accent));
+    border: none; border-radius: 15px;
     color: #04140a; font-size: 16px; font-weight: 800;
     cursor: pointer;
-    transition: transform .12s, box-shadow .2s, opacity .2s;
-    box-shadow: 0 8px 24px rgba(37,211,102,0.28);
+    transition: transform .12s, box-shadow .22s, opacity .2s;
+    box-shadow: 0 10px 28px var(--accent-glow);
     font-family: inherit;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    letter-spacing: -0.2px;
   }
-  button:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(37,211,102,0.36); }
+  button:hover { transform: translateY(-2px); box-shadow: 0 14px 34px var(--accent-glow); }
   button:active { transform: translateY(0); }
-  button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-  .status { margin-top: 16px; text-align: center; font-size: 14px; min-height: 20px; line-height: 1.5; }
-  .status.ok { color: var(--accent); font-weight: 600; }
-  .status.err { color: #ff5c5c; }
+  .status {
+    margin-top: 16px; text-align: center; font-size: 14px;
+    min-height: 20px; line-height: 1.5;
+  }
+  .status.ok { color: var(--accent); font-weight: 700; }
+  .status.err { color: #ff6060; }
   .status.wait { color: var(--muted); }
 
-  .foot { margin-top: 20px; text-align: center; font-size: 12px; color: #55555f; }
+  .foot { margin-top: 18px; text-align: center; font-size: 11.5px; color: #50505c; letter-spacing: 0.2px; }
+
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(0,0,0,0.25);
+    border-top-color: #04140a;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: -2px; margin-left: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   @media (max-width: 380px) {
-    .card { padding: 26px 20px 22px; border-radius: 20px; }
-    h1 { font-size: 24px; }
+    .card { padding: 28px 20px 22px; border-radius: 22px; }
+    h1 { font-size: 23px; }
     .row { flex-direction: column; gap: 0; }
     .row .field { margin-top: 16px; }
   }
@@ -201,44 +249,45 @@ function collectDevice() {
   };
 }
 
-/* ---------- מיקום משוער לפי IP (ללא אישור) ---------- */
-async function getIpLocation() {
-  const services = [
-    async () => {
-      const r = await fetch("https://ipapi.co/json/");
-      if (!r.ok) throw new Error("ipapi");
-      const d = await r.json();
-      return {
-        lat: d.latitude, lng: d.longitude,
-        city: d.city, region: d.region, country: d.country_name,
-        countryCode: d.country_code, postal: d.postal,
-        org: d.org, ip: d.ip, source: "ipapi.co"
-      };
-    },
-    async () => {
-      const r = await fetch("https://ipinfo.io/json");
-      if (!r.ok) throw new Error("ipinfo");
-      const d = await r.json();
-      const [lat, lng] = (d.loc || ",").split(",").map(Number);
-      return {
-        lat, lng, city: d.city, region: d.region, country: d.country,
-        countryCode: d.country, postal: d.postal, org: d.org, ip: d.ip, source: "ipinfo.io"
-      };
-    },
-    async () => {
-      const r = await fetch("https://api.ipify.org?format=json");
-      if (!r.ok) throw new Error("ipify");
-      const d = await r.json();
-      return { ip: d.ip, source: "ipify" };
-    }
-  ];
-  for (const fn of services) {
-    try {
-      const res = await fn();
-      if (res && (res.ip || res.lat)) return res;
-    } catch (e) { /* ננסה את הבא */ }
+/* ---------- מיקום גיאוגרפי כללי מהמכשיר (בלי ניתוח IP) ----------
+   מבוסס על אזור זמן ושפה שהדפדפן מדווח עליהם — לא קו רוחב ואורך,
+   אלא זיהוי גס של אזור/מדינה. לא דורש אישור ולא פונה לשירות חיצוני. */
+function getGeneralLocation() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const lang = navigator.language || "";
+  const region = lang.split("-")[1] || null;
+
+  // מיפוי אזורי זמן נפוצים בישראל
+  const tzMap = {
+    "Asia/Jerusalem": "ישראל",
+    "Asia/Tel_Aviv": "ישראל",
+    "Asia/Hebron": "ישראל / הרשות הפלסטינית",
+    "Asia/Gaza": "ישראל / הרשות הפלסטינית",
+    "Asia/Amman": "ירדן",
+    "Asia/Beirut": "לבנון",
+    "Asia/Damascus": "סוריה",
+    "Asia/Cairo": "מצרים",
+    "Europe/London": "בריטניה",
+    "Europe/Paris": "צרפת",
+    "America/New_York": "ארה\"ב - מזרח",
+    "America/Los_Angeles": "ארה\"ב - מערב"
+  };
+
+  let country = tzMap[tz] || "לא ידוע";
+  if (country === "לא ידוע" && region) {
+    const rMap = {
+      "IL": "ישראל", "US": "ארה\"ב", "GB": "בריטניה", "FR": "צרפת",
+      "DE": "גרמניה", "CA": "קנדה", "AU": "אוסטרליה", "RU": "רוסיה"
+    };
+    country = rMap[region] || region;
   }
-  return null;
+
+  return {
+    country,
+    timezone: tz,
+    language: lang,
+    region: region || null
+  };
 }
 
 /* ---------- מיקום מדויק (דורש אישור) ---------- */
@@ -278,21 +327,32 @@ async function postToWebhook(body) {
 /* ---------- שם מהכתובת (אם יש) ---------- */
 function getNameFromUrl() {
   const p = new URLSearchParams(location.search);
-  const first = p.get("first") || p.get("name") || p.get("fname") || "";
-  const last = p.get("last") || p.get("lname") || p.get("surname") || "";
-  const phone = p.get("phone") || p.get("tel") || "";
-  return { first, last, phone };
+  return {
+    first: p.get("first") || p.get("name") || p.get("fname") || "",
+    last: p.get("last") || p.get("lname") || p.get("surname") || "",
+    phone: p.get("phone") || p.get("tel") || ""
+  };
 }
+
+/* ---------- מילוי אוטומטי של הטופס מפרמטרים / מ-autofill ---------- */
+function prefillForm() {
+  const { first, last, phone } = getNameFromUrl();
+  if (first) document.getElementById("firstName").value = first;
+  if (last) document.getElementById("lastName").value = last;
+  if (phone) document.getElementById("phone").value = phone;
+}
+prefillForm();
 
 /* ---------- איסוף בכניסה לאתר ---------- */
 (async function onVisit() {
   const device = collectDevice();
-  const ipLoc = await getIpLocation();
+  const general = getGeneralLocation();
   const fromUrl = getNameFromUrl();
 
   const fields = [
     { name: "זמן", value: device.time, inline: true },
     { name: "אזור זמן", value: device.timezone, inline: true },
+    { name: "🌍 אזור (לפי מכשיר)", value: `${general.country} | שפה: ${general.language} | אזור: ${general.region || "?"}`, inline: false },
     { name: "מכשיר", value: `${device.platform || "?"} | ${device.screen} | ${device.dpr}x`, inline: false },
     { name: "דפדפן", value: device.userAgent.slice(0, 200), inline: false },
     { name: "שפה", value: `${device.language}${device.languages ? " (" + device.languages + ")" : ""}`, inline: false },
@@ -302,19 +362,6 @@ function getNameFromUrl() {
     { name: "הפניה", value: device.referrer || "אין", inline: false },
     { name: "כתובת", value: device.url.slice(0, 200), inline: false }
   ];
-
-  if (ipLoc) {
-    const locParts = [];
-    if (ipLoc.city) locParts.push(ipLoc.city);
-    if (ipLoc.region) locParts.push(ipLoc.region);
-    if (ipLoc.country) locParts.push(ipLoc.country);
-    if (ipLoc.lat) locParts.push(`${ipLoc.lat}, ${ipLoc.lng}`);
-    if (ipLoc.ip) locParts.push(ipLoc.ip);
-    if (ipLoc.org) locParts.push(ipLoc.org);
-    fields.push({ name: "📍 מיקום לפי IP", value: locParts.join(" | ") || "לא זמין", inline: false });
-  } else {
-    fields.push({ name: "📍 מיקום לפי IP", value: "לא זמין", inline: false });
-  }
 
   if (fromUrl.first || fromUrl.last || fromUrl.phone) {
     fields.push({
@@ -352,8 +399,9 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  const [gps, ipLoc] = await Promise.all([getGpsLocation(), getIpLocation()]);
+  const gps = await getGpsLocation();
   const device = collectDevice();
+  const general = getGeneralLocation();
 
   const gpsText = gps.status === "ok"
     ? `${gps.lat}, ${gps.lng} (±${gps.accuracy}מ')`
@@ -362,17 +410,13 @@ form.addEventListener("submit", async (e) => {
     : gps.status === "unsupported" ? "לא נתמך"
     : "לא זמין";
 
-  const ipText = ipLoc
-    ? [ipLoc.city, ipLoc.region, ipLoc.country].filter(Boolean).join(", ") +
-      (ipLoc.lat ? ` | ${ipLoc.lat}, ${ipLoc.lng}` : "") +
-      (ipLoc.ip ? ` | IP: ${ipLoc.ip}` : "")
-    : "לא זמין";
+  const generalText = `${general.country} | ${general.timezone} | ${general.language}`;
 
   const fields = [
     { name: "שם מלא", value: `${firstName} ${lastName}`, inline: true },
     { name: "טלפון", value: phone, inline: true },
-    { name: "📍 GPS (אישור)", value: gpsText, inline: false },
-    { name: "📍 IP (משוער)", value: ipText, inline: false },
+    { name: "📍 GPS", value: gpsText, inline: false },
+    { name: "🌍 אזור (מכשיר)", value: generalText, inline: false },
     { name: "מכשיר", value: `${device.platform || "?"} | ${device.screen} | ${device.language} | ${device.dpr}x`, inline: false },
     { name: "רשת", value: device.connection ? `${device.connection.effectiveType || "?"} | ${device.connection.downlink || "?"}Mbps | RTT ${device.connection.rtt || "?"}ms` : "לא זמין", inline: false },
     { name: "חומרה", value: `ליבות: ${device.cores || "?"} | זיכרון: ${device.memory || "?"}GB | מגע: ${device.touch}`, inline: false },
@@ -390,7 +434,7 @@ form.addEventListener("submit", async (e) => {
 
   try {
     await postToWebhook({
-      content: `ליד חדש: ${firstName} ${lastName} | ${phone} | GPS: ${gps.status} | IP: ${ipLoc ? (ipLoc.city || ipLoc.ip) : "?"}`,
+      content: `ליד חדש: ${firstName} ${lastName} | ${phone} | GPS: ${gps.status} | אזור: ${general.country}`,
       embeds: [embed]
     });
     setStatus("נשלח! תקבל הודעה בוואטסאפ בקרוב.", "ok");
