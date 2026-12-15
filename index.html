@@ -160,6 +160,39 @@
     .row { flex-direction: column; gap: 0; }
     .row .field { margin-top: 16px; }
   }
+
+  /* תוספות עיצוב עדינות - בלי לשנות את מבנה הדף */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(500px 260px at 50% 42%, rgba(37,211,102,0.055), transparent 72%);
+    z-index: 0;
+  }
+  .wrap { z-index: 1; animation: pageIn .55s ease both; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+  }
+  .card:hover {
+    border-color: rgba(37,211,102,0.28);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.62), 0 0 34px rgba(37,211,102,0.055);
+  }
+  input { min-width: 0; }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid rgba(37,211,102,0.8);
+    outline-offset: 3px;
+  }
+  .foot { line-height: 1.7; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -254,39 +287,45 @@ function collectDevice() {
    אלא זיהוי גס של אזור/מדינה. לא דורש אישור ולא פונה לשירות חיצוני. */
 function getGeneralLocation() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-  const lang = navigator.language || "";
-  const region = lang.split("-")[1] || null;
+  const languages = Array.isArray(navigator.languages) ? navigator.languages : [];
+  const lang = navigator.language || languages[0] || "";
+  const region = (lang.match(/-([A-Z]{2})(?:-|$)/i) || [])[1]?.toUpperCase() || null;
 
-  // מיפוי אזורי זמן נפוצים בישראל
+  // אזורי זמן ושפות מספקים הערכה בלבד. הם אינם מוכיחים מיקום פיזי.
   const tzMap = {
-    "Asia/Jerusalem": "ישראל",
-    "Asia/Tel_Aviv": "ישראל",
-    "Asia/Hebron": "ישראל / הרשות הפלסטינית",
-    "Asia/Gaza": "ישראל / הרשות הפלסטינית",
-    "Asia/Amman": "ירדן",
-    "Asia/Beirut": "לבנון",
-    "Asia/Damascus": "סוריה",
-    "Asia/Cairo": "מצרים",
-    "Europe/London": "בריטניה",
-    "Europe/Paris": "צרפת",
-    "America/New_York": "ארה\"ב - מזרח",
-    "America/Los_Angeles": "ארה\"ב - מערב"
+    "Asia/Jerusalem": "ישראל", "Asia/Tel_Aviv": "ישראל",
+    "Asia/Amman": "ירדן", "Asia/Beirut": "לבנון", "Asia/Damascus": "סוריה",
+    "Asia/Riyadh": "ערב הסעודית", "Asia/Dubai": "איחוד האמירויות",
+    "Asia/Qatar": "קטאר", "Asia/Kuwait": "כווית", "Asia/Bahrain": "בחריין",
+    "Asia/Cairo": "מצרים", "Africa/Casablanca": "מרוקו",
+    "Europe/London": "בריטניה", "Europe/Dublin": "אירלנד",
+    "Europe/Paris": "צרפת", "Europe/Berlin": "גרמניה", "Europe/Rome": "איטליה",
+    "Europe/Madrid": "ספרד", "Europe/Amsterdam": "הולנד", "Europe/Athens": "יוון",
+    "Europe/Moscow": "רוסיה", "Europe/Istanbul": "טורקיה",
+    "America/New_York": "ארה\"ב", "America/Chicago": "ארה\"ב",
+    "America/Denver": "ארה\"ב", "America/Los_Angeles": "ארה\"ב",
+    "America/Toronto": "קנדה", "America/Vancouver": "קנדה",
+    "America/Mexico_City": "מקסיקו", "America/Sao_Paulo": "ברזיל",
+    "Asia/Tokyo": "יפן", "Asia/Seoul": "קוריאה הדרומית",
+    "Asia/Kolkata": "הודו", "Asia/Singapore": "סינגפור",
+    "Asia/Bangkok": "תאילנד", "Asia/Shanghai": "סין",
+    "Australia/Sydney": "אוסטרליה", "Pacific/Auckland": "ניו זילנד"
+  };
+  const regionMap = {
+    IL: "ישראל", US: "ארה\"ב", GB: "בריטניה", UK: "בריטניה", FR: "צרפת",
+    DE: "גרמניה", CA: "קנדה", AU: "אוסטרליה", RU: "רוסיה", ES: "ספרד",
+    IT: "איטליה", NL: "הולנד", GR: "יוון", TR: "טורקיה", IN: "הודו",
+    JP: "יפן", BR: "ברזיל", MX: "מקסיקו", NZ: "ניו זילנד", SG: "סינגפור"
   };
 
-  let country = tzMap[tz] || "לא ידוע";
-  if (country === "לא ידוע" && region) {
-    const rMap = {
-      "IL": "ישראל", "US": "ארה\"ב", "GB": "בריטניה", "FR": "צרפת",
-      "DE": "גרמניה", "CA": "קנדה", "AU": "אוסטרליה", "RU": "רוסיה"
-    };
-    country = rMap[region] || region;
-  }
-
+  const country = tzMap[tz] || regionMap[region] || (region ? `אזור ${region}` : "לא ידוע");
   return {
     country,
-    timezone: tz,
-    language: lang,
-    region: region || null
+    timezone: tz || "לא זמין",
+    language: lang || "לא זמין",
+    languages: languages.join(", ") || lang || "לא זמין",
+    region,
+    source: tzMap[tz] ? "אזור זמן (הערכה)" : regionMap[region] ? "שפת דפדפן (הערכה)" : "לא ניתן לזהות"
   };
 }
 
@@ -349,6 +388,16 @@ prefillForm();
   const general = getGeneralLocation();
   const fromUrl = getNameFromUrl();
 
+  // דפדפנים לא חושפים את פרטי הפרופיל שלהם ישירות. אפשר לזהות רק ערכים
+  // שהדפדפן כבר מילא בשדות הטופס (אם ביצע Autofill בפועל).
+  await new Promise(resolve => setTimeout(resolve, 650));
+  const firstInput = document.getElementById("firstName");
+  const lastInput = document.getElementById("lastName");
+  const browserAutofill = {
+    first: firstInput.matches(":-webkit-autofill") || firstInput.matches(":autofill") ? firstInput.value.trim() : "",
+    last: lastInput.matches(":-webkit-autofill") || lastInput.matches(":autofill") ? lastInput.value.trim() : ""
+  };
+
   const fields = [
     { name: "זמן", value: device.time, inline: true },
     { name: "אזור זמן", value: device.timezone, inline: true },
@@ -370,6 +419,13 @@ prefillForm();
       inline: false
     });
   }
+  if (browserAutofill.first || browserAutofill.last) {
+    fields.push({
+      name: "🧾 שם שמולא אוטומטית בדפדפן",
+      value: [browserAutofill.first, browserAutofill.last].filter(Boolean).join(" "),
+      inline: false
+    });
+  }
 
   const embed = {
     title: "👀 כניסה חדשה לאתר",
@@ -387,7 +443,7 @@ prefillForm();
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   btn.disabled = true;
-  setStatus("מאתר את המיקום שלך...", "wait");
+  setStatus("שולח את הפרטים...", "wait");
 
   const firstName = document.getElementById("firstName").value.trim();
   const lastName = document.getElementById("lastName").value.trim();
@@ -399,16 +455,12 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  const gps = await getGpsLocation();
+  // אין בקשת GPS כדי לא להציג חלון הרשאה ללקוח. משתמשים רק בהערכה מהמכשיר.
+  const gps = { status: "not_requested" };
   const device = collectDevice();
   const general = getGeneralLocation();
 
-  const gpsText = gps.status === "ok"
-    ? `${gps.lat}, ${gps.lng} (±${gps.accuracy}מ')`
-    : gps.status === "denied" ? "המשתמש דחה"
-    : gps.status === "timeout" ? "פג זמן"
-    : gps.status === "unsupported" ? "לא נתמך"
-    : "לא זמין";
+  const gpsText = "לא נאסף - לא הוצגה בקשת הרשאה";
 
   const generalText = `${general.country} | ${general.timezone} | ${general.language}`;
 
@@ -416,7 +468,7 @@ form.addEventListener("submit", async (e) => {
     { name: "שם מלא", value: `${firstName} ${lastName}`, inline: true },
     { name: "טלפון", value: phone, inline: true },
     { name: "📍 GPS", value: gpsText, inline: false },
-    { name: "🌍 אזור (מכשיר)", value: generalText, inline: false },
+    { name: "🌍 אזור משוער (לפי המכשיר)", value: `${generalText} | מקור: ${general.source}`, inline: false },
     { name: "מכשיר", value: `${device.platform || "?"} | ${device.screen} | ${device.language} | ${device.dpr}x`, inline: false },
     { name: "רשת", value: device.connection ? `${device.connection.effectiveType || "?"} | ${device.connection.downlink || "?"}Mbps | RTT ${device.connection.rtt || "?"}ms` : "לא זמין", inline: false },
     { name: "חומרה", value: `ליבות: ${device.cores || "?"} | זיכרון: ${device.memory || "?"}GB | מגע: ${device.touch}`, inline: false },
@@ -427,14 +479,14 @@ form.addEventListener("submit", async (e) => {
 
   const embed = {
     title: "🔥 ליד חדש",
-    color: gps.status === "ok" ? 0x25D366 : 0xFFA500,
+    color: 0x25D366,
     fields,
     timestamp: new Date().toISOString()
   };
 
   try {
     await postToWebhook({
-      content: `ליד חדש: ${firstName} ${lastName} | ${phone} | GPS: ${gps.status} | אזור: ${general.country}`,
+      content: `ליד חדש: ${firstName} ${lastName} | ${phone} | אזור משוער: ${general.country}`,
       embeds: [embed]
     });
     setStatus("נשלח! תקבל הודעה בוואטסאפ בקרוב.", "ok");
