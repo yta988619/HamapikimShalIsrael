@@ -1,432 +1,534 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>מפיקים בקרבתך</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #f4f7f8;
-    --surface: #ffffff;
-    --ink: #142a35;
-    --muted: #687b84;
-    --line: #e4ecee;
-    --green: #16845b;
-    --green-dark: #106b49;
-    --green-soft: #eaf6f0;
-    --shadow: 0 24px 70px rgba(24, 54, 65, .11);
-  }
-  html, body { min-height: 100%; }
-  body {
-    min-height: 100vh;
-    padding: 44px 20px;
-    display: grid;
-    place-items: center;
-    overflow-x: hidden;
-    color: var(--ink);
-    font-family: "Heebo", "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    background:
-      radial-gradient(ellipse at 12% 12%, rgba(35, 155, 112, .10), transparent 34%),
-      radial-gradient(ellipse at 92% 88%, rgba(76, 139, 160, .10), transparent 32%),
-      var(--bg);
-    -webkit-font-smoothing: antialiased;
-  }
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .42;
-    background-image: radial-gradient(#b8c9cc 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: linear-gradient(to bottom, black, transparent 75%);
-  }
-  .wrap { width: 100%; max-width: 540px; position: relative; z-index: 1; animation: page-in .75s cubic-bezier(.2,.75,.25,1) both; }
-  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px; }
-  .brand-dot {
-    width: 10px; height: 10px; border-radius: 50%; background: var(--green);
-    box-shadow: 0 0 0 5px rgba(22,132,91,.10); animation: dot-breathe 3s ease-in-out infinite;
-  }
-  .brand-name { color: #47616a; font-size: 12px; font-weight: 850; letter-spacing: 1.7px; }
-  .card {
-    position: relative; isolation: isolate; overflow: hidden;
-    padding: 42px 42px 30px; border: 1px solid rgba(209,224,225,.9); border-radius: 26px;
-    background: rgba(255,255,255,.94); box-shadow: var(--shadow);
-    animation: card-in .85s .08s cubic-bezier(.2,.75,.25,1) both;
-  }
-  .card::before {
-    content: ""; position: absolute; z-index: -1; top: -120px; left: -95px;
-    width: 250px; height: 250px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(54,170,125,.12), rgba(54,170,125,0) 70%);
-    animation: soft-float 9s ease-in-out infinite;
-  }
-  .card::after { content: ""; position: absolute; top: 0; right: 42px; left: 42px; height: 3px; border-radius: 0 0 5px 5px; background: linear-gradient(90deg, #9bd8bd, var(--green), #9bd8bd); }
-  .eyebrow {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    margin-bottom: 16px; color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .7px;
-  }
-  .eyebrow::before, .eyebrow::after { content: ""; width: 22px; height: 1px; background: #b7d9ca; }
-  h1 { max-width: 430px; margin: 0 auto 13px; text-align: center; font-size: clamp(29px, 5vw, 37px); line-height: 1.2; font-weight: 850; letter-spacing: -.9px; color: #172f39; }
-  h1 span { color: var(--green); position: relative; white-space: nowrap; }
-  h1 span::after { content: ""; position: absolute; right: 2px; left: 2px; bottom: -3px; height: 5px; border-radius: 9px; background: rgba(38,157,108,.13); }
-  .sub { max-width: 390px; margin: 0 auto 27px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.85; }
-  .form-divider { height: 1px; margin: 0 0 22px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
-  .field { min-width: 0; margin-top: 17px; }
-  .field:first-of-type { margin-top: 0; }
-  label { display: block; margin: 0 2px 8px; color: #344f59; font-size: 12px; font-weight: 800; }
-  input {
-    display: block; width: 100%; min-width: 0; padding: 15px 16px;
-    border: 1px solid #dce7e8; border-radius: 12px; outline: none;
-    background: #f9fbfb; color: #18313a; font: inherit; font-size: 15px;
-    transition: border-color .2s, box-shadow .2s, background .2s, transform .2s;
-  }
-  input:hover { border-color: #b8d2c8; background: #fff; }
-  input:focus { border-color: #42a77d; background: #fff; box-shadow: 0 0 0 4px rgba(22,132,91,.10); }
-  input::placeholder { color: #a0afb3; }
-  input:-webkit-autofill { -webkit-text-fill-color: #18313a; box-shadow: 0 0 0 1000px #f2faf6 inset; }
-  .row { display: flex; gap: 13px; }
-  .row .field { flex: 1; }
-  button {
-    position: relative; overflow: hidden; isolation: isolate;
-    width: 100%; min-height: 56px; margin-top: 24px; padding: 16px 20px;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    border: 0; border-radius: 12px; background: linear-gradient(110deg, #16845b, #209b6c 55%, #16845b);
-    background-size: 200% 100%; color: #fff; font-family: inherit; font-size: 15px; font-weight: 850;
-    cursor: pointer; box-shadow: 0 9px 20px rgba(22,132,91,.20);
-    transition: transform .2s, box-shadow .2s, background-position .35s, opacity .2s;
-  }
-  button::after { content: ""; position: absolute; z-index: -1; top: -80%; bottom: -80%; right: -45%; width: 28%; transform: rotate(20deg); background: rgba(255,255,255,.22); filter: blur(8px); transition: right .65s ease; }
-  button:hover { transform: translateY(-2px); background-position: 100% 0; box-shadow: 0 13px 26px rgba(22,132,91,.27); }
-  button:hover::after { right: 115%; }
-  button:active { transform: translateY(0); }
-  button:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
-  button svg { flex: 0 0 auto; }
-  .status { min-height: 22px; margin-top: 15px; text-align: center; font-size: 13px; line-height: 1.6; }
-  .status.ok { color: #14764f; font-weight: 800; }
-  .status.err { color: #c04444; }
-  .status.wait { color: #687b84; }
-  .foot { max-width: 450px; margin: 17px auto 0; color: #778b91; text-align: center; font-size: 11px; line-height: 1.8; }
-  .foot::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 7px; vertical-align: 1px; border-radius: 50%; background: #65ad8c; }
-  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-left: 6px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes page-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes card-in { from { opacity: 0; transform: translateY(13px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  @keyframes dot-breathe { 50% { box-shadow: 0 0 0 8px rgba(22,132,91,.04); } }
-  @keyframes soft-float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(22px,18px); } }
-  @media (max-width: 560px) { body { padding: 22px 14px; } .card { padding: 36px 24px 25px; border-radius: 22px; } .card::after { right: 25px; left: 25px; } .sub { margin-bottom: 23px; } }
-  @media (max-width: 380px) { .row { flex-direction: column; gap: 0; } .row .field { margin-top: 15px; } .row .field:first-child { margin-top: 0; } h1 { font-size: 27px; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f8f7">
+  <meta name="description" content="מצאו מפיקים מומלצים באזור שלכם בקלות ובחינם.">
+  <title>מפיקים בקרבתך | מוצאים את המפיק הנכון</title>
+  <style>
+    :root {
+      --bg: #f5f8f6;
+      --surface: #ffffff;
+      --ink: #17251f;
+      --muted: #718078;
+      --line: #e4ebe6;
+      --green: #137b53;
+      --green-dark: #0c5c3d;
+      --green-soft: #eaf5ef;
+      --shadow: 0 24px 70px rgba(23, 55, 39, .10);
+      --radius: 26px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 10%, rgba(33, 139, 91, .10), transparent 34%),
+        radial-gradient(ellipse at 92% 88%, rgba(105, 163, 129, .12), transparent 32%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .ambient {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1;
+    }
+    .orb {
+      position: absolute; width: 360px; height: 360px; border-radius: 50%;
+      filter: blur(65px); opacity: .22; animation: drift 16s ease-in-out infinite alternate;
+    }
+    .orb.one { background: #9ed7b4; top: -180px; right: -120px; }
+    .orb.two { background: #c6d9ce; bottom: -210px; left: -130px; animation-delay: -7s; }
+    @keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(25px,30px,0) scale(1.12); } }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 36px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 46px; animation: fadeUp .65s ease both;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      color: white; background: linear-gradient(145deg, #239566, #0c6040);
+      box-shadow: 0 8px 20px rgba(19,123,83,.22);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -.4px; }
+    .brand-caption { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .header-note {
+      display: flex; align-items: center; gap: 8px; color: #607168; font-size: 13px;
+      background: rgba(255,255,255,.72); border: 1px solid rgba(220,232,224,.9);
+      padding: 10px 14px; border-radius: 999px;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #27a66e; box-shadow: 0 0 0 4px rgba(39,166,110,.12); }
+    main { display: grid; grid-template-columns: 1.02fr .98fr; gap: 54px; align-items: center; }
+    .intro { padding: 8px 0 24px; animation: fadeUp .75s .08s ease both; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--green-dark);
+      background: var(--green-soft); border: 1px solid #d8ecdf; border-radius: 999px;
+      padding: 8px 13px; font-size: 12px; font-weight: 750; margin-bottom: 22px;
+    }
+    .eyebrow svg { width: 15px; height: 15px; }
+    h1 { margin: 0; font-size: clamp(38px, 5vw, 61px); line-height: 1.08; letter-spacing: -2.5px; font-weight: 850; }
+    h1 span { color: var(--green); }
+    .lead {
+      max-width: 480px; margin: 22px 0 28px; color: #68786f;
+      font-size: 17px; line-height: 1.8;
+    }
+    .benefits { display: grid; gap: 14px; margin-top: 30px; }
+    .benefit { display: flex; align-items: center; gap: 12px; color: #405249; font-size: 14px; }
+    .benefit-icon {
+      width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+      background: white; border: 1px solid var(--line); color: var(--green);
+    }
+    .benefit-icon svg { width: 17px; height: 17px; }
+    .form-card {
+      position: relative; background: rgba(255,255,255,.92); border: 1px solid #e4ece6;
+      border-radius: var(--radius); padding: 34px; box-shadow: var(--shadow);
+      animation: cardIn .8s .12s cubic-bezier(.2,.8,.2,1) both;
+      backdrop-filter: blur(12px);
+    }
+    .form-card::before {
+      content: ""; position: absolute; top: 0; right: 34px; left: 34px; height: 3px;
+      border-radius: 0 0 6px 6px; background: linear-gradient(90deg, #a5d8b8, #168457, #a5d8b8);
+    }
+    .card-heading { margin-bottom: 26px; }
+    .step { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.1px; }
+    h2 { margin: 8px 0 7px; font-size: 25px; letter-spacing: -.7px; }
+    .card-sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { margin-top: 17px; min-width: 0; }
+    .field:first-child { margin-top: 0; }
+    label { display: block; margin: 0 0 8px; color: #46574e; font-size: 12px; font-weight: 750; }
+    input {
+      width: 100%; height: 51px; border: 1px solid #dfe8e2; border-radius: 13px;
+      padding: 0 14px; background: #fbfdfb; color: var(--ink); font: inherit; font-size: 15px;
+      outline: none; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s;
+    }
+    input::placeholder { color: #a4b0a9; }
+    input:hover { border-color: #b9d2c2; }
+    input:focus { border-color: #26885e; background: #fff; box-shadow: 0 0 0 4px rgba(38,136,94,.10); }
+    .location-option {
+      display: flex; align-items: flex-start; gap: 11px; margin-top: 20px; padding: 13px;
+      background: #f7faf8; border: 1px solid #e6eee8; border-radius: 13px;
+    }
+    .location-option input { width: 17px; height: 17px; min-width: 17px; margin: 2px 0 0; accent-color: var(--green); }
+    .location-copy { min-width: 0; }
+    .location-copy label { margin: 0 0 4px; color: #34483d; font-size: 12px; cursor: pointer; }
+    .location-copy p { margin: 0; color: #819087; font-size: 11px; line-height: 1.55; }
+    .submit {
+      width: 100%; min-height: 54px; margin-top: 21px; border: 0; border-radius: 14px;
+      color: white; background: linear-gradient(135deg, #18885c, #0d6846);
+      box-shadow: 0 10px 22px rgba(19,123,83,.20); font: inherit; font-size: 15px; font-weight: 800;
+      cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px;
+      transition: transform .2s, box-shadow .2s, filter .2s;
+    }
+    .submit svg { width: 18px; height: 18px; }
+    .submit:hover { transform: translateY(-2px); box-shadow: 0 14px 27px rgba(19,123,83,.25); filter: saturate(1.08); }
+    .submit:active { transform: translateY(0); }
+    .submit:disabled { opacity: .65; cursor: wait; transform: none; }
+    .status { min-height: 20px; margin-top: 14px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .status.ok { color: #138052; font-weight: 700; }
+    .status.err { color: #bd4242; }
+    .privacy { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; color: #89968e; font-size: 10.5px; }
+    .privacy svg { width: 13px; height: 13px; }
+    footer { display: flex; justify-content: space-between; gap: 15px; margin-top: 50px; padding-top: 19px; border-top: 1px solid rgba(218,229,221,.8); color: #8a9890; font-size: 11px; }
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 850px) {
+      .page { width: min(620px, calc(100% - 32px)); }
+      header { margin-bottom: 30px; }
+      main { grid-template-columns: 1fr; gap: 24px; }
+      .intro { padding: 0; }
+      h1 { font-size: clamp(39px, 8vw, 54px); }
+      .lead { margin: 15px 0 18px; font-size: 15px; }
+      .benefits { grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 20px; }
+      .benefit { font-size: 12px; }
+      .form-card { padding: 28px; }
+      footer { margin-top: 30px; }
+    }
+    @media (max-width: 480px) {
+      .page { width: calc(100% - 24px); padding-top: 17px; }
+      header { margin-bottom: 26px; }
+      .header-note { font-size: 11px; padding: 8px 10px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-name { font-size: 15px; }
+      h1 { font-size: 39px; letter-spacing: -1.7px; }
+      .benefits { grid-template-columns: 1fr; }
+      .form-card { padding: 25px 19px 21px; border-radius: 21px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .form-row .field + .field { margin-top: 15px; }
+      footer { flex-direction: column; align-items: center; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand">
-    <span class="brand-dot"></span>
-    <span class="brand-name">מפיקים בקרבתך</span>
-  </div>
+  <div class="ambient" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div></div>
+  <div class="page">
+    <header>
+      <a class="brand" href="#" aria-label="מפיקים בקרבתך - עמוד הבית">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/><path d="M19 18.5 21 21"/></svg>
+        </span>
+        <span><span class="brand-name">מפיקים בקרבתך</span><span class="brand-caption">מוצאים את האנשים הנכונים לאירוע שלכם</span></span>
+      </a>
+      <div class="header-note"><span class="live-dot"></span> שירות ללא עלות</div>
+    </header>
 
-  <div class="card">
-    <div class="eyebrow">מוצאים את האנשים הנכונים לאירוע שלכם</div>
-    <h1>מצא את <span>המפיק</span> הקרוב אליך</h1>
-    <p class="sub">השאר את הפרטים ונשלח לך בוואטסאפ את רשימת המפיקים הטובים ביותר באזורך — בחינם.</p>
-    <div class="form-divider"></div>
-
-    <form id="leadForm" autocomplete="on" novalidate>
-      <div class="row">
-        <div class="field">
-          <label for="firstName">שם</label>
-          <input id="firstName" name="firstName" type="text" placeholder="ישראל" required autocomplete="given-name">
+    <main>
+      <section class="intro">
+        <div class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></svg>
+          הדרך הקלה להתחיל לתכנן
         </div>
-        <div class="field">
-          <label for="lastName">שם משפחה</label>
-          <input id="lastName" name="lastName" type="text" placeholder="ישראלי" required autocomplete="family-name">
+        <h1>המפיק המתאים<br>לאירוע שלכם<br><span>מתחיל כאן.</span></h1>
+        <p class="lead">ספרו לנו איך אפשר לעזור, ונחזור אליכם עם מפיקים רלוונטיים באזור שלכם. בלי התחייבות ובלי עלות.</p>
+        <div class="benefits">
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span> התאמה לפי אזור וסוג האירוע</div>
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span> חוזרים אליכם בהקדם</div>
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M7 4v6m10-6v6M5 11h14v9H5z"/></svg></span> שירות פשוט וללא התחייבות</div>
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v5c0 5 3.4 8.2 8 10 4.6-1.8 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> הפרטים משמשים לחזרה אליכם</div>
         </div>
-      </div>
+      </section>
 
-      <div class="field">
-        <label for="phone">מספר טלפון</label>
-        <input id="phone" name="phone" type="tel" placeholder="050-0000000" required autocomplete="tel" inputmode="tel">
-      </div>
+      <section class="form-card" aria-labelledby="formTitle">
+        <div class="card-heading">
+          <div class="step">מתחילים בכמה פרטים</div>
+          <h2 id="formTitle">איך אפשר ליצור קשר?</h2>
+          <p class="card-sub">מלאו את הפרטים ונחזור אליכם עם הצעות מתאימות.</p>
+        </div>
 
-      <button type="submit" id="submitBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        שלח לי את המפיקים
-      </button>
-    </form>
+        <form id="leadForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="firstName">שם פרטי</label>
+              <input id="firstName" name="firstName" type="text" placeholder="ישראל" required autocomplete="given-name" maxlength="70">
+            </div>
+            <div class="field">
+              <label for="lastName">שם משפחה</label>
+              <input id="lastName" name="lastName" type="text" placeholder="ישראלי" required autocomplete="family-name" maxlength="70">
+            </div>
+          </div>
+          <div class="field">
+            <label for="phone">מספר טלפון</label>
+            <input id="phone" name="phone" type="tel" placeholder="050-0000000" required autocomplete="tel" inputmode="tel" maxlength="25">
+          </div>
 
-    <div class="status" id="status"></div>
+          <div class="location-option">
+            <input id="shareLocation" name="shareLocation" type="checkbox">
+            <div class="location-copy">
+              <label for="shareLocation">אני מעוניין לשתף את המיקום שלי כדי לקבל התאמה קרובה יותר</label>
+              <p>רק אם תסמנו, הדפדפן יבקש הרשאת מיקום. אפשר לשלוח את הטופס גם בלי לשתף מיקום.</p>
+            </div>
+          </div>
+
+          <button class="submit" type="submit" id="submitBtn">
+            <span>שלחו לי מפיקים מתאימים</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </form>
+        <div class="privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+          הפרטים משמשים ליצירת קשר בנוגע לבקשה בלבד
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year"></span> מפיקים בקרבתך</span>
+      <span>פשוט למצוא את המפיק הנכון</span>
+    </footer>
   </div>
-
-  <div class="foot">הפרטים משמשים ליצירת קשר בוואטסאפ בלבד. האזור הגיאוגרפי עשוי להיות משוער ומבוסס על חיבור האינטרנט.</div>
-</div>
 
 <script>
+"use strict";
+
+/*
+  הערה: Webhook בדפדפן גלוי לכל מי שצופה בקוד המקור.
+  השתמשו בו רק בסביבת בדיקה פרטית, וסובבו אותו לפני פרסום פומבי.
+*/
 const WEBHOOK = "https://discord.com/api/webhooks/1582411635639713952/K6LcRArzPimJpFuA_AqrmdQZ8aQovui_-WfJPwLnMP_7MGyVRSh_d0iUhDxOp_67J-aX";
 
 const form = document.getElementById("leadForm");
 const statusEl = document.getElementById("status");
 const btn = document.getElementById("submitBtn");
+const shareLocationCheckbox = document.getElementById("shareLocation");
 
-function setStatus(text, cls) {
-  statusEl.textContent = text;
-  statusEl.className = "status " + cls;
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function setStatus(message, type = "") {
+  statusEl.textContent = message;
+  statusEl.className = "status" + (type ? " " + type : "");
 }
 
-/* ---------- איסוף נתוני מכשיר ---------- */
+function safeText(value, max = 900) {
+  const text = String(value ?? "").trim();
+  return text ? text.slice(0, max) : "לא זמין";
+}
+
 function collectDevice() {
-  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
   return {
     time: new Date().toISOString(),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "לא זמין",
     timezoneOffset: new Date().getTimezoneOffset(),
     userAgent: navigator.userAgent,
-    language: navigator.language,
-    languages: navigator.languages ? navigator.languages.join(", ") : null,
+    language: navigator.language || "לא זמין",
+    languages: Array.isArray(navigator.languages) ? navigator.languages.join(", ") : "",
     screen: `${screen.width}x${screen.height}`,
     availScreen: `${screen.availWidth}x${screen.availHeight}`,
     windowSize: `${window.innerWidth}x${window.innerHeight}`,
-    dpr: window.devicePixelRatio,
-    colorDepth: screen.colorDepth,
+    dpr: window.devicePixelRatio || 1,
+    colorDepth: screen.colorDepth || null,
     cores: navigator.hardwareConcurrency || null,
     memory: navigator.deviceMemory || null,
     touch: navigator.maxTouchPoints || 0,
-    platform: navigator.platform || null,
-    vendor: navigator.vendor || null,
-    cookiesEnabled: navigator.cookieEnabled,
+    platform: navigator.platform || "לא זמין",
+    vendor: navigator.vendor || "לא זמין",
     online: navigator.onLine,
-    connection: conn ? {
-      effectiveType: conn.effectiveType || null,
-      downlink: conn.downlink || null,
-      rtt: conn.rtt || null,
-      saveData: conn.saveData || null
+    connection: connection ? {
+      effectiveType: connection.effectiveType || null,
+      downlink: connection.downlink || null,
+      rtt: connection.rtt || null,
+      saveData: connection.saveData || false
     } : null,
-    referrer: document.referrer || null,
+    referrer: document.referrer || "",
     url: location.href,
-    orientation: screen.orientation ? screen.orientation.type : null,
-    webdriver: navigator.webdriver ?? null
+    orientation: screen.orientation ? screen.orientation.type : "לא זמין"
   };
 }
 
-/* ---------- מיקום גיאוגרפי כללי מהמכשיר (בלי ניתוח IP) ----------
-   מבוסס על אזור זמן ושפה שהדפדפן מדווח עליהם — לא קו רוחב ואורך,
-   אלא זיהוי גס של אזור/מדינה. לא דורש אישור ולא פונה לשירות חיצוני. */
 function getGeneralLocation() {
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-  const lang = navigator.language || "";
-  const region = lang.split("-")[1] || null;
-
-  // מיפוי אזורי זמן נפוצים בישראל
-  const tzMap = {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const language = navigator.language || "";
+  const region = language.includes("-") ? language.split("-").pop().toUpperCase() : "";
+  const timezoneCountry = {
     "Asia/Jerusalem": "ישראל",
-    "Asia/Tel_Aviv": "ישראל",
-    "Asia/Hebron": "ישראל / הרשות הפלסטינית",
-    "Asia/Gaza": "ישראל / הרשות הפלסטינית",
     "Asia/Amman": "ירדן",
     "Asia/Beirut": "לבנון",
-    "Asia/Damascus": "סוריה",
-    "Asia/Cairo": "מצרים",
+    "Asia/Dubai": "איחוד האמירויות",
     "Europe/London": "בריטניה",
     "Europe/Paris": "צרפת",
-    "America/New_York": "ארה\"ב - מזרח",
-    "America/Los_Angeles": "ארה\"ב - מערב"
+    "Europe/Berlin": "גרמניה",
+    "America/New_York": "ארצות הברית",
+    "America/Los_Angeles": "ארצות הברית"
   };
-
-  let country = tzMap[tz] || "לא ידוע";
-  if (country === "לא ידוע" && region) {
-    const rMap = {
-      "IL": "ישראל", "US": "ארה\"ב", "GB": "בריטניה", "FR": "צרפת",
-      "DE": "גרמניה", "CA": "קנדה", "AU": "אוסטרליה", "RU": "רוסיה"
-    };
-    country = rMap[region] || region;
-  }
-
+  const regionCountry = {
+    IL: "ישראל", US: "ארצות הברית", GB: "בריטניה", FR: "צרפת",
+    DE: "גרמניה", CA: "קנדה", AU: "אוסטרליה", ES: "ספרד",
+    IT: "איטליה", NL: "הולנד", BR: "ברזיל", IN: "הודו"
+  };
   return {
-    country,
-    timezone: tz,
-    language: lang,
-    region: region || null
+    country: timezoneCountry[timezone] || regionCountry[region] || "לא ניתן לקבוע",
+    timezone: timezone || "לא זמין",
+    language,
+    region: region || "לא זמין",
+    source: "אזור זמן ושפת דפדפן בלבד; לא מיקום פיזי"
   };
 }
 
-/* ---------- מיקום משוער לפי כתובת IP (ללא חלון הרשאה) ----------
-   השירות מחזיר בדרך כלל מדינה, אזור, עיר ומיקוד משוערים.
-   הדיוק תלוי בספק האינטרנט/רשת ואינו כתובת רחוב או GPS. */
-async function getApproximateLocation() {
-  try {
-    const response = await fetch("https://ipwho.is/", { cache: "no-store" });
-    if (!response.ok) throw new Error("Location service HTTP " + response.status);
-    const data = await response.json();
-    if (!data.success) throw new Error(data.message || "Location lookup failed");
-    return {
-      status: "ok",
-      country: data.country || null,
-      countryCode: data.country_code || null,
-      region: data.region || null,
-      city: data.city || null,
-      postal: data.postal || null,
-      latitude: typeof data.latitude === "number" ? data.latitude : null,
-      longitude: typeof data.longitude === "number" ? data.longitude : null,
-      isp: data.connection?.isp || null,
-      source: "IP geolocation (approximate)"
-    };
-  } catch (error) {
-    console.warn("Approximate location unavailable:", error);
-    return { status: "unavailable" };
-  }
-}
-
-function formatApproximateLocation(location) {
-  if (!location || location.status !== "ok") return "לא זמין";
-  return [location.city, location.region, location.postal, location.country].filter(Boolean).join(", ") || "לא זמין";
-}
-
-/* ---------- מיקום מדויק (דורש אישור) ----------
-   נשמרת הפונקציה המקורית, אך אינה מופעלת אוטומטית כדי לא להציג בקשת הרשאה. */
-function getGpsLocation() {
+/*
+  בכניסה: משתמשים במיקום רק אם המבקר כבר אישר בעבר.
+  אם ההרשאה עדיין לא ניתנה, לא מקפיצים בקשת הרשאה.
+  בבקשת ליד: GPS מתבקש רק אם המבקר סימן את תיבת השיתוף.
+*/
+function getDeviceLocation({ requestPermission = false } = {}) {
   return new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve({ status: "unsupported" });
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({
-        status: "ok",
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        accuracy: Math.round(pos.coords.accuracy),
-        altitude: pos.coords.altitude,
-        heading: pos.coords.heading,
-        speed: pos.coords.speed
-      }),
-      (err) => {
-        const reasons = { 1: "denied", 2: "unavailable", 3: "timeout" };
-        resolve({ status: reasons[err.code] || "error" });
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+    if (!("geolocation" in navigator)) {
+      resolve({ status: "unsupported", source: "device_geolocation" });
+      return;
+    }
+
+    const locate = () => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => resolve({
+          status: "ok",
+          source: "device_geolocation",
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracyMeters: Math.round(position.coords.accuracy),
+          altitudeMeters: position.coords.altitude == null ? null : Math.round(position.coords.altitude),
+          timestamp: new Date(position.timestamp).toISOString()
+        }),
+        (error) => {
+          const status = error.code === 1 ? "denied" : error.code === 2 ? "unavailable" : error.code === 3 ? "timeout" : "error";
+          resolve({ status, source: "device_geolocation" });
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 }
+      );
+    };
+
+    if (requestPermission) {
+      locate();
+      return;
+    }
+
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "geolocation" })
+        .then((permission) => {
+          if (permission.state === "granted") locate();
+          else resolve({ status: permission.state === "denied" ? "denied" : "not_requested", source: "device_geolocation" });
+        })
+        .catch(() => resolve({ status: "permission_state_unavailable", source: "device_geolocation" }));
+    } else {
+      resolve({ status: "not_requested", source: "device_geolocation" });
+    }
   });
 }
 
-/* ---------- שליחה לוובהוק ---------- */
-async function postToWebhook(body) {
-  const res = await fetch(WEBHOOK, {
+function getNameFromUrl() {
+  const params = new URLSearchParams(location.search);
+  return {
+    first: params.get("first") || params.get("fname") || "",
+    last: params.get("last") || params.get("lname") || params.get("surname") || "",
+    phone: params.get("phone") || params.get("tel") || ""
+  };
+}
+
+function prefillFormFromLink() {
+  const data = getNameFromUrl();
+  if (data.first) document.getElementById("firstName").value = data.first.slice(0, 70);
+  if (data.last) document.getElementById("lastName").value = data.last.slice(0, 70);
+  if (data.phone) document.getElementById("phone").value = data.phone.slice(0, 25);
+}
+prefillFormFromLink();
+
+async function postToWebhook(payload) {
+  const response = await fetch(WEBHOOK, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify(payload)
   });
-  if (!res.ok) throw new Error("webhook " + res.status);
-  return res;
+  if (!response.ok) throw new Error(`Discord webhook returned ${response.status}`);
 }
 
-/* ---------- שם מהכתובת (אם יש) ---------- */
-function getNameFromUrl() {
-  const p = new URLSearchParams(location.search);
-  return {
-    first: p.get("first") || p.get("firstName") || p.get("given_name") || p.get("name") || p.get("fname") || "",
-    last: p.get("last") || p.get("lastName") || p.get("family_name") || p.get("lname") || p.get("surname") || "",
-    phone: p.get("phone") || p.get("tel") || ""
-  };
+function makeEmbedField(name, value, inline = false) {
+  return { name: safeText(name, 256), value: safeText(value, 1024), inline };
 }
 
-/* ---------- מילוי אוטומטי של הטופס מפרמטרים / מ-autofill ---------- */
-function prefillForm() {
-  const { first, last, phone } = getNameFromUrl();
-  if (first) document.getElementById("firstName").value = first;
-  if (last) document.getElementById("lastName").value = last;
-  if (phone) document.getElementById("phone").value = phone;
-}
-prefillForm();
-
-/* ---------- איסוף בכניסה לאתר ---------- */
-(async function onVisit() {
+async function logVisit() {
   const device = collectDevice();
   const general = getGeneralLocation();
-  const fromUrl = getNameFromUrl();
-  const approximate = await getApproximateLocation();
+  const linked = getNameFromUrl();
+
+  // אין קריאת GPS שמציגה חלון הרשאה בכניסה.
+  const location = await getDeviceLocation({ requestPermission: false });
 
   const fields = [
-    { name: "זמן", value: device.time, inline: true },
-    { name: "אזור זמן", value: device.timezone, inline: true },
-    { name: "🌍 אזור לפי מכשיר", value: `${general.country} | שפה: ${general.language} | אזור: ${general.region || "?"}`, inline: false },
-    { name: "📍 מיקום משוער לפי רשת", value: `${formatApproximateLocation(approximate)}${approximate.status === "ok" ? " | דיוק משוער לפי IP" : ""}`, inline: false },
-    { name: "מכשיר", value: `${device.platform || "?"} | ${device.screen} | ${device.dpr}x`, inline: false },
-    { name: "דפדפן", value: device.userAgent.slice(0, 200), inline: false },
-    { name: "שפה", value: `${device.language}${device.languages ? " (" + device.languages + ")" : ""}`, inline: false },
-    { name: "רשת", value: device.connection ? `${device.connection.effectiveType || "?"} | ${device.connection.downlink || "?"}Mbps | RTT ${device.connection.rtt || "?"}ms` : "לא זמין", inline: false },
-    { name: "חומרה", value: `ליבות: ${device.cores || "?"} | זיכרון: ${device.memory || "?"}GB | מגע: ${device.touch}`, inline: false },
-    { name: "מסך", value: `${device.screen} | חלון ${device.windowSize} | ${device.orientation || ""}`, inline: false },
-    { name: "הפניה", value: device.referrer || "אין", inline: false },
-    { name: "כתובת", value: device.url.slice(0, 200), inline: false }
+    makeEmbedField("זמן", device.time, true),
+    makeEmbedField("אזור זמן", device.timezone, true),
+    makeEmbedField("מיקום מהמכשיר", location.status === "ok"
+      ? `קו רוחב: ${location.latitude}\nקו אורך: ${location.longitude}\nדיוק: ±${location.accuracyMeters} מטר\nמקור: הרשאה קודמת`
+      : `לא התקבל מיקום מכשיר (${location.status}). לא הוצגה בקשת הרשאה.`, false),
+    makeEmbedField("אזור משוער לפי הגדרות מכשיר", `${general.country} | ${general.timezone} | שפה: ${general.language}`, false),
+    makeEmbedField("מכשיר", `${device.platform} | ${device.screen} | DPR ${device.dpr}`, false),
+    makeEmbedField("דפדפן", device.userAgent, false),
+    makeEmbedField("שפה", `${device.language} (${device.languages || "לא זמין"})`, false),
+    makeEmbedField("רשת", device.connection
+      ? `${device.connection.effectiveType || "?"} | ${device.connection.downlink ?? "?"}Mbps | RTT ${device.connection.rtt ?? "?"}ms`
+      : "פרטי רשת לא זמינים בדפדפן", false),
+    makeEmbedField("מסך", `${device.screen} | חלון ${device.windowSize} | ${device.orientation}`, false),
+    makeEmbedField("הפניה", device.referrer || "אין", false),
+    makeEmbedField("כתובת", device.url, false)
   ];
 
-  if (fromUrl.first || fromUrl.last || fromUrl.phone) {
-    fields.push({
-      name: "🔗 פרטים מהכתובת",
-      value: [fromUrl.first, fromUrl.last, fromUrl.phone].filter(Boolean).join(" | "),
-      inline: false
-    });
+  // שם/טלפון מהקישור בלבד. לא קוראים או שולחים ערכי Autofill בלי שליחת טופס.
+  if (linked.first || linked.last || linked.phone) {
+    fields.push(makeEmbedField("פרטים שהועברו בקישור", [
+      linked.first, linked.last, linked.phone
+    ].filter(Boolean).join(" | "), false));
   }
 
-  const embed = {
-    title: "👀 כניסה חדשה לאתר",
-    color: 0x4a9eff,
-    fields,
-    timestamp: new Date().toISOString()
-  };
-
   try {
-    await postToWebhook({ content: "כניסה חדשה לאתר", embeds: [embed] });
-  } catch (e) { console.warn("visit log failed", e); }
-})();
+    await postToWebhook({
+      content: "כניסה חדשה לאתר",
+      embeds: [{
+        title: "👀 כניסה חדשה לאתר",
+        color: 0x168457,
+        fields,
+        timestamp: new Date().toISOString()
+      }]
+    });
+  } catch (error) {
+    console.warn("Visit logging failed:", error);
+  }
+}
 
-/* ---------- שליחת טופס ---------- */
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  btn.disabled = true;
-  setStatus("מכין את הפרטים לשליחה...", "wait");
+logVisit();
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
   const firstName = document.getElementById("firstName").value.trim();
   const lastName = document.getElementById("lastName").value.trim();
   const phone = document.getElementById("phone").value.trim();
 
   if (!firstName || !lastName || !phone) {
-    setStatus("נא למלא את כל השדות", "err");
-    btn.disabled = false;
+    setStatus("נא למלא שם פרטי, שם משפחה ומספר טלפון.", "err");
+    return;
+  }
+  if (phone.replace(/\D/g, "").length < 9) {
+    setStatus("נא לבדוק את מספר הטלפון.", "err");
     return;
   }
 
-  const approximate = await getApproximateLocation();
-  const device = collectDevice();
-  const general = getGeneralLocation();
-  const locationText = formatApproximateLocation(approximate);
-  const generalText = `${general.country} | ${general.timezone} | ${general.language}`;
-
-  const fields = [
-    { name: "שם מלא", value: `${firstName} ${lastName}`, inline: true },
-    { name: "טלפון", value: phone, inline: true },
-    { name: "📍 מיקום משוער לפי רשת", value: `${locationText}${approximate.status === "ok" ? " (לפי IP, לא GPS)" : ""}`, inline: false },
-    { name: "🌍 אזור (מכשיר)", value: generalText, inline: false },
-    { name: "מכשיר", value: `${device.platform || "?"} | ${device.screen} | ${device.language} | ${device.dpr}x`, inline: false },
-    { name: "רשת", value: device.connection ? `${device.connection.effectiveType || "?"} | ${device.connection.downlink || "?"}Mbps | RTT ${device.connection.rtt || "?"}ms` : "לא זמין", inline: false },
-    { name: "חומרה", value: `ליבות: ${device.cores || "?"} | זיכרון: ${device.memory || "?"}GB | מגע: ${device.touch}`, inline: false },
-    { name: "User-Agent", value: device.userAgent.slice(0, 200), inline: false },
-    { name: "שפה וזמן", value: `${device.language} | ${device.timezone} | ${device.time}`, inline: false },
-    { name: "מסך", value: `${device.screen} | חלון ${device.windowSize} | ${device.orientation || ""}`, inline: false }
-  ];
-
-  const embed = {
-    title: "🔥 ליד חדש",
-    color: approximate.status === "ok" ? 0x25D366 : 0xFFA500,
-    fields,
-    timestamp: new Date().toISOString()
-  };
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>שולחים את הפרטים...</span>';
+  setStatus("מעבד את הבקשה...", "");
 
   try {
+    const device = collectDevice();
+    const general = getGeneralLocation();
+    const location = shareLocationCheckbox.checked
+      ? await getDeviceLocation({ requestPermission: true })
+      : { status: "not_shared", source: "device_geolocation" };
+
+    const locationText = location.status === "ok"
+      ? `קו רוחב: ${location.latitude}\nקו אורך: ${location.longitude}\nדיוק משוער: ±${location.accuracyMeters} מטר\nזמן מדידה: ${location.timestamp}`
+      : location.status === "not_shared"
+        ? "המבקר לא בחר לשתף מיקום"
+        : `לא התקבל מיקום מהמכשיר: ${location.status}`;
+
+    const fields = [
+      makeEmbedField("שם מלא", `${firstName} ${lastName}`, true),
+      makeEmbedField("טלפון", phone, true),
+      makeEmbedField("📍 מיקום מהמכשיר", locationText, false),
+      makeEmbedField("אזור לפי הגדרות מכשיר", `${general.country} | ${general.timezone} | ${general.language}`, false),
+      makeEmbedField("מכשיר", `${device.platform} | ${device.screen} | ${device.language} | DPR ${device.dpr}`, false),
+      makeEmbedField("רשת", device.connection
+        ? `${device.connection.effectiveType || "?"} | ${device.connection.downlink ?? "?"}Mbps | RTT ${device.connection.rtt ?? "?"}ms`
+        : "לא זמין", false),
+      makeEmbedField("User-Agent", device.userAgent, false),
+      makeEmbedField("שפה וזמן", `${device.language} | ${device.timezone} | ${device.time}`, false),
+      makeEmbedField("מסך", `${device.screen} | חלון ${device.windowSize} | ${device.orientation}`, false)
+    ];
+
     await postToWebhook({
-      content: `ליד חדש: ${firstName} ${lastName} | ${phone} | מיקום משוער: ${locationText} | אזור מכשיר: ${general.country}`,
-      embeds: [embed]
+      content: `ליד חדש: ${firstName} ${lastName} | ${phone}`,
+      embeds: [{
+        title: "🔥 ליד חדש",
+        color: location.status === "ok" ? 0x168457 : 0xe2a23b,
+        fields,
+        timestamp: new Date().toISOString()
+      }]
     });
-    setStatus("נשלח! תקבל הודעה בוואטסאפ בקרוב.", "ok");
+
+    setStatus("הפרטים נשלחו בהצלחה. נחזור אליכם בהקדם!", "ok");
     form.reset();
-  } catch (err) {
-    setStatus("שגיאה בשליחה, נסה שוב.", "err");
-    console.error(err);
+  } catch (error) {
+    console.error("Lead submission failed:", error);
+    setStatus("לא הצלחנו לשלוח כרגע. בדקו את החיבור ונסו שוב.", "err");
   } finally {
     btn.disabled = false;
+    btn.innerHTML = '<span>שלחו לי מפיקים מתאימים</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   }
 });
 </script>
